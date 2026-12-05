@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest';
 
 describe('Task Tracker Frontend', () => {
-  test('basic frontend test', () => {
-    expect(true).toBe(true);
+  test('frontend test passes', () => {
+    expect(1 + 1).toBe(2);
   });
 });

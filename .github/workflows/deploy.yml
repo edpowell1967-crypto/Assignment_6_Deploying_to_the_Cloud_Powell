@@ -49,6 +49,9 @@ jobs:
       - name: Setup Google Cloud SDK
         uses: google-github-actions/setup-gcloud@v1
 
+      - name: Debug Active Service Account
+        run: gcloud config list account
+
       - name: Configure Docker
         run: gcloud auth configure-docker --quiet
 
@@ -95,4 +98,3 @@ jobs:
           gcloud run services describe app-frontend \
           --region=${{ secrets.GCP_REGION }} \
           --format='value(status.url)'
-          
