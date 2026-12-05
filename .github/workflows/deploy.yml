@@ -53,26 +53,25 @@ jobs:
         run: gcloud config list account
 
       - name: Configure Docker
-        run: gcloud auth configure-docker --quiet
+        run: gcloud auth configure-docker us-docker.pkg.dev --quiet
 
-      - name: Build and Push Backend
+       - name: Build and Push Backend
         run: |
-          docker build -t gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-backend ./backend
-          docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-backend
+          docker build -t us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-backend ./backend
+          docker push us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-backend
 
       - name: Build and Push Frontend
         run: |
           docker build \
             --build-arg VITE_API_URL=https://app-backend-${{ secrets.GCP_PROJECT_ID }}.a.run.app \
-            -t gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-frontend \
+            -t us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-frontend \
             ./frontend
-
-          docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-frontend
+          docker push us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-frontend
 
       - name: Deploy Backend
         run: |
           gcloud run deploy app-backend \
-            --image gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-backend \
+            --image us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-backend \
             --platform managed \
             --region ${{ secrets.GCP_REGION }} \
             --allow-unauthenticated \
