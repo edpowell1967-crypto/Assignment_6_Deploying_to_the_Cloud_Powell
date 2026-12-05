@@ -50,25 +50,25 @@ jobs:
         uses: google-github-actions/setup-gcloud@v1
 
       - name: Configure Docker
-        run: gcloud auth configure-docker us-docker.pkg.dev,gcr.io --quiet
+        run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
 
       - name: Build and Push Backend
         run: |
-          docker build -t us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-backend ./backend
-          docker push us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-backend
+          docker build -t us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/app-repo/app-backend ./backend
+          docker push us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/app-repo/app-backend
 
       - name: Build and Push Frontend
         run: |
           docker build \
             --build-arg VITE_API_URL=https://app-backend-${{ secrets.GCP_PROJECT_ID }}.a.run.app \
-            -t us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-frontend \
+            -t us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/app-repo/app-frontend \
             ./frontend
-          docker push us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-frontend
+          docker push us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/app-repo/app-frontend
 
       - name: Deploy Backend
         run: |
           gcloud run deploy app-backend \
-            --image us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-backend \
+            --image us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/app-repo/app-backend \
             --platform managed \
             --region ${{ secrets.GCP_REGION }} \
             --allow-unauthenticated \
@@ -77,7 +77,7 @@ jobs:
       - name: Deploy Frontend
         run: |
           gcloud run deploy app-frontend \
-            --image us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-frontend \
+            --image us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/app-repo/app-frontend \
             --platform managed \
             --region ${{ secrets.GCP_REGION }} \
             --allow-unauthenticated \
