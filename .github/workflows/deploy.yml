@@ -55,7 +55,7 @@ jobs:
       - name: Configure Docker
         run: gcloud auth configure-docker us-docker.pkg.dev --quiet
 
-       - name: Build and Push Backend
+      - name: Build and Push Backend
         run: |
           docker build -t us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-backend ./backend
           docker push us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-backend
@@ -80,7 +80,7 @@ jobs:
       - name: Deploy Frontend
         run: |
           gcloud run deploy app-frontend \
-            --image gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-frontend \
+            --image us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-frontend \
             --platform managed \
             --region ${{ secrets.GCP_REGION }} \
             --allow-unauthenticated \
@@ -90,10 +90,9 @@ jobs:
         run: |
           echo "Backend URL:"
           gcloud run services describe app-backend \
-          --region=${{ secrets.GCP_REGION }} \
-          --format='value(status.url)'
-
+            --region=${{ secrets.GCP_REGION }} \
+            --format='value(status.url)'
           echo "Frontend URL:"
           gcloud run services describe app-frontend \
-          --region=${{ secrets.GCP_REGION }} \
-          --format='value(status.url)'
+            --region=${{ secrets.GCP_REGION }} \
+            --format='value(status.url)'
