@@ -53,8 +53,8 @@ jobs:
         run: gcloud config list account
 
       - name: Configure Docker
-        run: gcloud auth configure-docker us-docker.pkg.dev --quiet
-
+        run: gcloud auth configure-docker us-docker.pkg.dev,gcr.io --quiet
+        
       - name: Build and Push Backend
         run: |
           docker build -t us-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/gcr.io/app-backend ./backend
