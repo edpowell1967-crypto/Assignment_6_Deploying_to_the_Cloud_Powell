@@ -1,0 +1,98 @@
+name: Task Tracker CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Task Tracker code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install backend dependencies
+        run: |
+          cd backend
+          npm ci
+
+      - name: Install frontend dependencies
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Test Task Tracker API
+        run: |
+          cd backend
+          npm test
+
+      - name: Test Task Tracker Frontend
+        run: |
+          cd frontend
+          npm test -- --run
+
+      - name: Authenticate to Google Cloud
+        if: success()
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+
+      - name: Setup Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+
+      - name: Configure Docker
+        run: gcloud auth configure-docker --quiet
+
+      - name: Build and Push Backend
+        run: |
+          docker build -t gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-backend ./backend
+          docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-backend
+
+      - name: Build and Push Frontend
+        run: |
+          docker build \
+            --build-arg VITE_API_URL=https://app-backend-${{ secrets.GCP_PROJECT_ID }}.a.run.app \
+            -t gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-frontend \
+            ./frontend
+
+          docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-frontend
+
+      - name: Deploy Backend
+        run: |
+          gcloud run deploy app-backend \
+            --image gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-backend \
+            --platform managed \
+            --region ${{ secrets.GCP_REGION }} \
+            --allow-unauthenticated \
+            --port 5000
+
+      - name: Deploy Frontend
+        run: |
+          gcloud run deploy app-frontend \
+            --image gcr.io/${{ secrets.GCP_PROJECT_ID }}/app-frontend \
+            --platform managed \
+            --region ${{ secrets.GCP_REGION }} \
+            --allow-unauthenticated \
+            --port 80
+
+      - name: Show URLs
+        run: |
+          echo "Backend URL:"
+          gcloud run services describe app-backend \
+          --region=${{ secrets.GCP_REGION }} \
+          --format='value(status.url)'
+
+          echo "Frontend URL:"
+          gcloud run services describe app-frontend \
+          --region=${{ secrets.GCP_REGION }} \
+          --format='value(status.url)'
+          
