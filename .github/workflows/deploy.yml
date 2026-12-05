@@ -40,23 +40,17 @@ jobs:
           npm test -- --run
 
       - name: Authenticate to Google Cloud
-        id: auth
         if: success()
         uses: google-github-actions/auth@v1
         with:
-          token_format: 'access_token'
           credentials_json: ${{ secrets.GCP_SA_KEY }}
           project_id: ${{ secrets.GCP_PROJECT_ID }}
 
       - name: Setup Google Cloud SDK
         uses: google-github-actions/setup-gcloud@v1
 
-      - name: Log in to Artifact Registry
-        uses: docker/login-action@v3
-        with:
-          registry: us-docker.pkg.dev
-          username: oauth2accesstoken
-          password: ${{ steps.auth.outputs.access_token }}
+      - name: Configure Docker
+        run: gcloud auth configure-docker us-docker.pkg.dev,gcr.io --quiet
 
       - name: Build and Push Backend
         run: |
